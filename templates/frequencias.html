@@ -515,8 +515,39 @@
         });
     }
 
-    atualizarAlertas();
-    setInterval(atualizarAlertas, 30000);
+    function reordenarCartoes() {
+        var cartoes = Array.prototype.slice.call(document.querySelectorAll(".aluno-estudo-card[data-inicio]"));
+        if (cartoes.length < 2) { return; }
+        var pai = cartoes[0].parentNode;
+
+        cartoes.forEach(function (c, i) {
+            if (!c.hasAttribute("data-ordem")) { c.setAttribute("data-ordem", i); }
+        });
+
+        function minutosCompletos(c) {
+            var m = minutosDesde(c.getAttribute("data-inicio"));
+            return (m !== null && m >= LIMITE_MINUTOS) ? m : -1;
+        }
+
+        var ordenados = cartoes.slice().sort(function (a, b) {
+            var ma = minutosCompletos(a);
+            var mb = minutosCompletos(b);
+            if (ma !== mb) { return mb - ma; }
+            return Number(a.getAttribute("data-ordem")) - Number(b.getAttribute("data-ordem"));
+        });
+
+        var mudou = ordenados.some(function (c, i) { return c !== cartoes[i]; });
+        if (!mudou) { return; }
+        ordenados.forEach(function (c) { pai.appendChild(c); });
+    }
+
+    function atualizarTudo() {
+        atualizarAlertas();
+        reordenarCartoes();
+    }
+
+    atualizarTudo();
+    setInterval(atualizarTudo, 30000);
 })();
 </script>
 
